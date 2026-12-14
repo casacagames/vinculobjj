@@ -290,14 +290,10 @@ function exemplo(){return{
     {id:"filipe",email:"filipe@exemplo.com",nome:"Filipe Stabnow",papel:"gestor",unit:"serra",senha:"victurus"},
     {id:"aux",email:"professor@exemplo.com",nome:"Professor auxiliar (exemplo)",papel:"professor",unit:"serra",senha:"victurus"},
     {id:"instr",email:"instrutor@exemplo.com",nome:"Instrutor auxiliar (exemplo)",papel:"instrutor",unit:"serra",senha:"victurus"}],
-  units:[serraExemplo(),
-    pend("colina","Colina de Laranjeiras","Sensei Eleser Batista","Rua Monte Ararate, 61 · Colina de Laranjeiras · Serra – ES"),
-    pend("jaca","Jacaraípe","Sensei Thalysson Boi","Rua Belém, 29 · Parque Jacaraípe · Serra – ES"),
-    pend("laranjeiras","Laranjeiras","Sensei Henrico Oliveira","Rua Castro Alves, 51 (Titans Combat) · Laranjeiras · Serra – ES"),
-    pend("morada","Morada de Laranjeiras","Senseis Isaque Pereira e Ronald Penaforte","Rua Itaipava, 49 · Morada de Laranjeiras · Serra – ES"),
-    pend("camburi","Jardim Camburi · Matriz","Mestre Gilvan Jr.","Rua Dionísio Abaurre, 115 · Jardim Camburi · Vitória – ES")]}}
+  units:[serraExemplo()]}}
 let S;try{S=JSON.parse(localStorage.getItem("victurus-gestao-demo-v3"))}catch(e){}
 if(!S||!S.units)S=exemplo();
+S.units=S.units.filter(u=>!["colina","jaca","laranjeiras","morada","camburi"].includes(u.id));
 const save=()=>{try{localStorage.setItem("victurus-gestao-demo-v3",JSON.stringify(S))}catch(e){}};
 let sess=null;try{sess=sessionStorage.getItem("victurus-sess3")}catch(e){}
 const setSess=id=>{sess=id;try{id?sessionStorage.setItem("victurus-sess3",id):sessionStorage.removeItem("victurus-sess3")}catch(e){}};
@@ -392,7 +388,7 @@ function docPage(k){const d=DOCS[k];return `<p style="margin:0 0 6px"><button ty
 function home(){
   const [serra,...outras]=S.units;
   const card=u=>`<button class="ucard" type="button" data-unit="${u.id}"><span class="lbl">Victurus</span><b>${esc(u.nome)}</b><span class="mu">${esc(u.prof)}</span>${u.status==="ativa"?`<span class="pill on" style="justify-self:start">${ativos(u).length} alunos/as ativos</span>`:`<span class="pill wait" style="justify-self:start">Em breve no sistema</span>`}<span class="go">Ver unidade →</span></button>`;
-  return `<section class="hero"><img class="logo" alt="Victurus Escola de Jiu-Jitsu"><h1>VICTURUS</h1><p>Escola de Jiu-Jitsu · Unidades</p></section>
+  return `<section class="hero"><img class="logo" alt="Victurus Escola de Jiu-Jitsu"><h1>VICTURUS</h1><p>Escola de Jiu-Jitsu</p></section>
   <div class="units"><button class="ucard main" type="button" data-unit="${serra.id}"><img src="${FOTO_TIAGO}" alt="Prof. Tiago Stabnow"><span class="lbl" style="color:#A6A8AC">Victurus</span><b>${esc(serra.nome)}</b><span>${esc(serra.prof)}</span><span class="mu">${esc(serra.endereco)}</span></button>
   ${outras.map(card).join("")}</div>
   <p class="note">Aula experimental, agenda da equipe e história da Victurus ficam no site oficial: <a href="https://www.victurus.com.br" target="_blank" rel="noopener" style="color:inherit">victurus.com.br</a></p>`;
