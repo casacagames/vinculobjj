@@ -517,7 +517,7 @@ nav a.btn[data-cta]{white-space:nowrap}
     <form id="fcad" class="cad" novalidate>
       <label>Seu nome<input name="nome" type="text" autocomplete="name" maxlength="80" required placeholder="Nome do professor ou professora"></label>
       <label>E-mail<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="voce@email.com"></label>
-      <label>Academia <span>(opcional)</span><input name="academia" type="text" maxlength="80" placeholder="Nome da academia"></label>
+      <label>Academia (opcional)<input name="academia" type="text" maxlength="80" placeholder="Nome da academia"></label>
       <input name="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
       <button class="btn" type="submit">Quero para minha academia</button>
       <p class="cadmsg" role="status" aria-live="polite"></p>
@@ -548,7 +548,7 @@ fc.addEventListener("submit",async e=>{e.preventDefault();
   try{
     const r=await fetch(SB,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({nome,email,academia:academia||null,origem:"site"})});
     if(!r.ok&&r.status!==409)throw new Error(r.status);
-    fc.reset();fm.textContent=L()?"Got it! We will contact you soon.":"Recebido! Em breve a gente entra em contato.";
+    fc.reset();fb.disabled=false;fm.textContent=L()?"Got it! We will contact you soon.":"Recebido! Em breve a gente entra em contato.";
   }catch(err){fm.innerHTML=(L()?"Could not send. Write to ":"Não foi possível enviar. Escreva para ")+'<a href="mailto:casaca.games@gmail.com">casaca.games@gmail.com</a>';fb.disabled=false}
 });
 
