@@ -549,10 +549,16 @@ fc.addEventListener("submit",async e=>{e.preventDefault();
   const nome=(d.get("nome")||"").trim(),email=(d.get("email")||"").trim().toLowerCase(),academia=(d.get("academia")||"").trim();
   if(!nome||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){fm.textContent=L()?"Check your name and e-mail.":"Confira o nome e o e-mail.";return}
   fb.disabled=true;fm.textContent=L()?"Sending...":"Enviando...";
+  const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",rb=crypto.getRandomValues(new Uint8Array(6));
+  const codigo="VBJJ-"+[...rb].map(x=>AL[x%AL.length]).join("");
   try{
-    const r=await fetch(SB,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({nome,email,academia:academia||null,origem:"site"})});
+    const r=await fetch(SB,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({nome,email,academia:academia||null,origem:"site",codigo})});
     if(!r.ok&&r.status!==409)throw new Error(r.status);
-    fc.reset();fb.disabled=false;fm.textContent=L()?"Got it! We will contact you soon.":"Recebido! Em breve a gente entra em contato.";
+    fc.reset();fb.disabled=false;
+    const msg=(L()?"Hi! I want VínculoBJJ. My sign-up code: ":"Olá! Quero o VínculoBJJ. Meu código de cadastro: ")+codigo+(L()?". Name: ":". Nome: ")+nome;
+    fm.innerHTML="";const t=document.createElement("span");t.textContent=(L()?"Got it! To speed things up, send your code on WhatsApp: ":"Recebido! Para agilizar, envie seu código no WhatsApp: ")+codigo;
+    const a=document.createElement("a");a.className="btn";a.target="_blank";a.rel="noopener";a.style.cssText="display:block;margin-top:10px";a.href="https://wa.me/5527997782169?text="+encodeURIComponent(msg);a.textContent=L()?"Send code on WhatsApp":"Enviar código no WhatsApp";
+    fm.append(t,a);
   }catch(err){fm.innerHTML=(L()?"Could not send. Write to ":"Não foi possível enviar. Escreva para ")+'<a href="mailto:casaca.games@gmail.com">casaca.games@gmail.com</a>';fb.disabled=false}
 });
 
