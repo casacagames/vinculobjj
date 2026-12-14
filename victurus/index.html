@@ -271,15 +271,15 @@ const norm=d=>{d=d||{};["alunos","pedidos","sessoes","turmas","grade","atividade
 let rev=null;
 async function carregaPublico(){const r=await api("/rest/v1/rpc/publico",{m:"POST",b:{p_id:"serra"},tok:false});if(!r.ok||!r.j)return false;S={users:[],units:[norm(r.j)]};return true}
 async function carregaSessao(){if(!(await ensureTok()))return false;const uid0=auth.user&&auth.user.id;const e=await api("/rest/v1/equipe?select=user_id,email,nome,papel,unit");if(!e.ok||!Array.isArray(e.j))return false;const mine=e.j.find(x=>x.user_id===uid0);if(!mine)return false;
-  const un=await api("/rest/v1/unidades?select=dados,atualizado&id=eq."+encodeURIComponent(mine.unit));if(!un.ok||!Array.isArray(un.j)||!un.j[0])return false;
+  const un=await api("/rest/v1/rpc/ler_unidade",{m:"POST",b:{}});if(!un.ok||!un.j||!un.j.dados)return false;
   const us=e.j.map(x=>({id:x.user_id,email:x.email,nome:x.nome,papel:x.papel,unit:x.unit}));const mm=us.find(x=>x.id===uid0);mm.trocar=!!((auth.user.user_metadata||{}).trocar);
-  S={users:us,units:[norm(un.j[0].dados)]};rev=un.j[0].atualizado;setSess(uid0);return true}
+  S={users:us,units:[norm(un.j.dados)]};rev=un.j.atualizado;setSess(uid0);return true}
 let svT=null,svBusy=false;
 const save=()=>{if(!auth||!sess)return;clearTimeout(svT);svT=setTimeout(grava,500)};
 async function grava(){svT=null;const m=me();if(!m||!m.unit)return;if(svBusy){svT=setTimeout(grava,500);return}svBusy=true;
-  try{await ensureTok();const r=await api("/rest/v1/unidades?id=eq."+encodeURIComponent(m.unit)+"&atualizado=eq."+encodeURIComponent(rev),{m:"PATCH",b:{dados:U(m.unit),atualizado:new Date().toISOString()},h:{Prefer:"return=representation"}});
+  try{await ensureTok();const r=await api("/rest/v1/rpc/gravar_unidade",{m:"POST",b:{p_rev:rev,p_dados:U(m.unit)}});
     if(!r.ok)toast("Não foi possível salvar. Verifique a internet.");
-    else if(Array.isArray(r.j)&&r.j[0])rev=r.j[0].atualizado;
+    else if(typeof r.j==="string")rev=r.j;
     else{await carregaSessao();render();toast("Outra pessoa alterou os dados. Atualizei a tela; refaça a sua última alteração.")}}
   catch(e){toast("Não foi possível salvar. Verifique a internet.")}svBusy=false}
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&auth&&sess&&!svT&&!svBusy&&!document.querySelector("#app form input:focus,#app form textarea:focus")){if(await carregaSessao())render()}});
