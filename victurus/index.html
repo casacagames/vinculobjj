@@ -534,12 +534,12 @@ function painel(){
 function gestao(m){
   const u=U(m.unit);
   if(u.status!=="ativa")return `<div class="card lock"><b>Acesso suspenso</b><p class="lede" style="margin:0">O acesso da Victurus ${esc(u.nome)} está bloqueado pela coordenação da rede.</p></div>`;
-  const nP=(u.pedidos||[]).length,tabs=[["hoje","Hoje"],["alunos",nP?`Alunos/as (${nP} pedido${nP>1?"s":""})`:"Alunos/as"],["chamada","Chamada"],["grad","Graduação"]].concat(fin(m)?[["fin","Financeiro"]]:[]).concat(adm(m)?[["unidade","Unidade e equipe"]]:[]);
+  const nP=(u.pedidos||[]).length,tabs=[["hoje","Hoje"],["alunos",nP?`Alunos/as (${nP} pedido${nP>1?"s":""})`:"Alunos/as"],["chamada","Chamada"],["grad","Graduação"]].concat(fin(m)?[["fin","Financeiro"]]:[]).concat(adm(m)?[["unidade","Unidade e equipe"],["suporte","Fale comigo"]]:[]);
   if(!tabs.some(t=>t[0]===tab))tab="hoje";
   const senhaBanner=m.trocar?`<div class="banner"><b>Primeiro acesso:</b> crie a sua senha e aceite os termos para continuar.<form id="fSenha"><label class="okf" style="flex-basis:100%"><input type="checkbox" id="nsOk"> Li e aceito os <button type="button" class="link" data-doc="termos">Termos de uso</button> e a <button type="button" class="link" data-doc="privacidade">Política de privacidade</button></label><input id="ns1" type="password" placeholder="Nova senha (mín. 6)" autocomplete="new-password" aria-label="Nova senha"><input id="ns2" type="password" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha"><button class="btn pri" type="submit">Salvar senha</button></form></div>`:"";
   return senhaBanner+`<h1 class="t">Victurus ${esc(u.nome)}</h1><p class="lede">${ativos(u).length} alunos/as ativos · <button type="button" class="link" data-unit="${u.id}">Ver página pública</button></p>
   <div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join("")}</div>
-  ${perfilId&&u.alunos.find(a=>a.id===perfilId)?perfil(u,m,u.alunos.find(a=>a.id===perfilId)):({hoje:tHoje,alunos:tAlunos,chamada:tChamada,grad:tGrad,fin:tFin,unidade:tUnidade})[tab](u,m)}`;
+  ${perfilId&&u.alunos.find(a=>a.id===perfilId)?perfil(u,m,u.alunos.find(a=>a.id===perfilId)):({hoje:tHoje,alunos:tAlunos,chamada:tChamada,grad:tGrad,fin:tFin,unidade:tUnidade,suporte:tSuporte})[tab](u,m)}`;
 }
 function msgBtn(texto){return `<button class="btn sm" type="button" data-copy="${esc(texto)}">Copiar mensagem</button>`}
 const nomeLink=a=>`<button type="button" class="link" data-perfil="${a.id}">${esc(a.nome)}</button>`;
@@ -684,6 +684,13 @@ function tFin(u){
   return `<div class="kpis"><div class="kpi"><span>Recebido em ${MESES[now.getMonth()]}</span><b class="num">${brl(recebido(u))}</b><small>de ${brl(previsto(u))}</small></div><div class="kpi"><span>Em atraso</span><b class="num">${dev.length}</b><small>${brl(tot)} em aberto</small></div><div class="kpi"><span>A vencer este mês</span><b class="num">${av}</b></div><div class="kpi"><span>Assinatura do sistema</span><b class="num">${brl(fatura(u))}</b><small>valor fixo por mês</small></div></div>
   <div class="card"><table class="cmp"><thead><tr><th>Aluno/a</th><th>Turma</th><th>Situação</th><th></th></tr></thead><tbody>
   ${at.map(a=>{const d=atraso(a);return `<tr><td>${nomeLink(a)}</td><td class="sub">${T(u,a.turma).nome} · ${brl(T(u,a.turma).preco)}${menor(u,a)?" · responsável: "+esc(a.respNome||"—"):""} · plano ${a.plano} · vence dia ${a.venc}</td><td class="sub">${situacao(a)}</td><td class="act r"><div class="actw">${d>=10?msgCobranca(u,a):""}${botaoPag(a)}</div></td></tr>`}).join("")}</tbody></table></div>`;
+}
+function tSuporte(u,m){
+  const msg=`Olá! Sou ${m.nome||"responsável"} da ${u.nome}. Preciso de ajuda com o sistema.`;
+  return `<section><h3 style="font-family:var(--fd);font-size:21px;margin:0 0 12px">Fale comigo</h3>
+  <div class="card"><p style="margin:0 0 14px">Dúvida, erro ou sugestão sobre o sistema? Chame no WhatsApp. É o contato de quem fez e cuida do VínculoBJJ.</p>
+  <a class="btn" href="https://wa.me/5527997782169?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+  <p class="note" style="margin:14px 0 0">Também pode escrever para casaca.games@gmail.com.</p></div></section>`;
 }
 function tUnidade(u,m){
   const eq=S.users.filter(x=>x.unit===u.id);
